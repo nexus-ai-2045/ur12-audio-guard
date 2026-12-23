@@ -1,0 +1,32 @@
+name: 文書と再生速度の判定試験
+
+"on":
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: 必須文書と機器を使わない試験
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: ソースを取得
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: 必須文書を確認
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in README.md CONTRIBUTING.md SECURITY.md PREFLIGHT.md LICENSE; do
+            test -s "$file"
+          done
+      - name: 再生速度の判定と復旧条件を検査
+        shell: bash
+        run: |
+          set -euo pipefail
+          g++ -std=c++17 -Wall -Wextra -Werror -Isrc tests/decision.cpp -o "$RUNNER_TEMP/ur12-decision"
+          "$RUNNER_TEMP/ur12-decision"
